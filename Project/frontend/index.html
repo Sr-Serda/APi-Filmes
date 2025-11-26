@@ -1,0 +1,61 @@
+-- Active: 1749167226632@@127.0.0.1@3306@ADSNOITE
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Filmes</title>
+</head>
+<body>
+    <h1>🎬 Catálogo de Filmes</h1>
+
+    <h2>Adicionar Filme</h2>
+    <input id="titulo" placeholder="Título"><br><br>
+    <input id="diretor" placeholder="Diretor"><br><br>
+    <input id="ano" type="number" placeholder="Ano"><br><br>
+    <button onclick="addMovie()">Adicionar</button>
+
+    <h2>Filmes Cadastrados</h2>
+    <ul id="lista"></ul>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/movies";
+
+        async function loadMovies() {
+            const res = await fetch(API_URL);
+            const movies = await res.json();
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+
+            movies.forEach(m => {
+                const li = document.createElement("li");
+                li.innerHTML = `${m.titulo} (${m.ano}) - Dir: ${m.diretor}
+                    <button onclick="delMovie(${m.id})">Excluir</button>`;
+                lista.appendChild(li);
+            });
+        }
+
+        async function addMovie() {
+            const movie = {
+                titulo: document.getElementById("titulo").value,
+                diretor: document.getElementById("diretor").value,
+                ano: parseInt(document.getElementById("ano").value)
+            };
+
+            await fetch(API_URL, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(movie)
+            });
+
+            loadMovies();
+        }
+
+        async function delMovie(id) {
+            await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+            loadMovies();
+        }
+
+        loadMovies();
+    </script>
+</body>
+</html>
